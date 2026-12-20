@@ -51,7 +51,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/.github/workflows/build-apk.yml" "$PROJECT_DIR/.github/workflows/build-apk.yml"
           (cd "$PROJECT_DIR" && zip -qr "$GITHUB_WORKSPACE/dist/HavaPeyma_GitHub_Source_v1.4.1_Integrated_NoRegression.zip" . -x '.gradle/*' 'app/build/*')
           rsync -a --exclude='/.github/' "$PROJECT_DIR/" "$GITHUB_WORKSPACE/"
-          echo "Source validation passed for HavaPeyma 1.4.0."
+          echo "Source validation passed for HavaPeyma 1.4.1."
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -91,6 +91,6 @@ jobs:
         with:
           name: HavaPeyma-1.4.1-Integrated-NoRegression-APK-and-Source
           path: |
-            dist/HavaPeyma-1.4.0-debug.apk
-            dist/HavaPeyma_GitHub_Source_v1.4.0_HourlyForecast_GoogleWeather.zip
+            dist/HavaPeyma-1.4.1-debug.apk
+            dist/HavaPeyma_GitHub_Source_v1.4.1_Integrated_NoRegression.zip
           if-no-files-found: error
