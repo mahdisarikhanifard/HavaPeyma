@@ -1,4 +1,4 @@
-name: Build HavaPeyma APK 1.4.1 Integrated No Regression # output paths verified
+name: Build HavaPeyma APK 1.4.2 Visual Redesign
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and verify HavaPeyma 1.4.1
+    name: Build and verify HavaPeyma 1.4.2
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -39,19 +39,19 @@ jobs:
           export PROJECT_DIR
           python3 scripts/patch_havapeyma_140.py
           patch -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/scripts/patch_havapeyma_141.patch"
+          python3 scripts/patch_havapeyma_142.py
           test -s "$PROJECT_DIR/build.gradle.kts"
           test -s "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'applicationId = "com.example.havapeyma"' "$PROJECT_DIR/app/build.gradle.kts"
-          grep -q 'versionName = "1.4.1"' "$PROJECT_DIR/app/build.gradle.kts"
-          grep -q 'versionCode = 17' "$PROJECT_DIR/app/build.gradle.kts"
-          grep -q 'hourlyReports = hourlyByDate' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
-          grep -q 'مشاهده هواشناسی گوگل' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
-          grep -q 'openGoogleWeather' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
+          grep -q 'versionName = "1.4.2"' "$PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionCode = 18' "$PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'class TemperatureTrendView' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
+          grep -q 'مشاهده در Google Weather' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
           mkdir -p "$PROJECT_DIR/.github/workflows"
           cp "$GITHUB_WORKSPACE/.github/workflows/build-apk.yml" "$PROJECT_DIR/.github/workflows/build-apk.yml"
-          (cd "$PROJECT_DIR" && zip -qr "$GITHUB_WORKSPACE/dist/HavaPeyma_GitHub_Source_v1.4.1_Integrated_NoRegression.zip" . -x '.gradle/*' 'app/build/*')
+          (cd "$PROJECT_DIR" && zip -qr "$GITHUB_WORKSPACE/dist/HavaPeyma_GitHub_Source_v1.4.2_Visual_Redesign.zip" . -x '.gradle/*' 'app/build/*')
           rsync -a --exclude='/.github/' "$PROJECT_DIR/" "$GITHUB_WORKSPACE/"
-          echo "Source validation passed for HavaPeyma 1.4.1."
+          echo "Source validation passed for HavaPeyma 1.4.2."
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -84,13 +84,13 @@ jobs:
             echo "::error::Debug APK was not generated."
             exit 1
           fi
-          cp "$APK" dist/HavaPeyma-1.4.1-debug.apk
+          cp "$APK" dist/HavaPeyma-1.4.2-debug.apk
 
       - name: Upload APK and complete source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: HavaPeyma-1.4.1-Integrated-NoRegression-APK-and-Source
+          name: HavaPeyma-1.4.2-Visual-Redesign-APK-and-Source
           path: |
-            dist/HavaPeyma-1.4.1-debug.apk
-            dist/HavaPeyma_GitHub_Source_v1.4.1_Integrated_NoRegression.zip
+            dist/HavaPeyma-1.4.2-debug.apk
+            dist/HavaPeyma_GitHub_Source_v1.4.2_Visual_Redesign.zip
           if-no-files-found: error
