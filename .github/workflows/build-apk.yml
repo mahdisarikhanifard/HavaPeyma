@@ -1,4 +1,4 @@
-name: Build HavaPeyma APK 1.4.1 Integrated No Regression
+name: Build HavaPeyma APK 1.4.1 Integrated No Regression # output paths verified
 
 on:
   workflow_dispatch:
