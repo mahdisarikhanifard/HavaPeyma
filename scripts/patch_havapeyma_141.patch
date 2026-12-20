@@ -1,0 +1,263 @@
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -11,8 +11,8 @@
+         applicationId = "com.example.havapeyma"
+         minSdk = 24
+         targetSdk = 35
+-        versionCode = 16
+-        versionName = "1.4.0"
++        versionCode = 17
++        versionName = "1.4.1"
+     }
+ 
+     compileOptions {
+--- a/app/src/main/java/com/example/havapeyma/MainActivity.kt
++++ b/app/src/main/java/com/example/havapeyma/MainActivity.kt
+@@ -172,9 +172,9 @@
+         hero.addView(details)
+         content.addView(hero)
+ 
+-        addHeading("پیش‌بینی ساعتی · ۶ ساعت آینده")
++        addHeading("پیش‌بینی ساعتی · ۲۴ ساعت آینده")
+         val hourlyCard = card(); hourlyCard.addView(hourly); content.addView(hourlyCard)
+-        addHeading("پیش‌بینی روزانه · ۵ روز آینده")
++        addHeading("پیش‌بینی روزانه · تا ۱۶ روز آینده")
+         val dailyCard = card(); dailyCard.addView(daily); content.addView(dailyCard)
+         addHeading("تحلیل اختصاصی هر روز")
+         val dayCard = card()
+@@ -259,11 +259,11 @@
+         mainWeather.text = "در حال دریافت وضعیت هوا..."
+         executor.execute {
+             try {
+-                val weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation,precipitation_probability,uv_index,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum&past_days=7&forecast_days=16&timezone=auto"
++                val weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,surface_pressure,cloud_cover&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,uv_index,cloud_cover,visibility,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum&past_days=7&forecast_days=16&timezone=auto"
+                 val w = JSONObject(getUrl(weatherUrl))
+                 val current = w.getJSONObject("current")
+                 val currentLocationDate = runCatching { LocalDate.parse(current.optString("time", "").take(10)) }.getOrDefault(LocalDate.now())
+-                val airUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$latitude&longitude=$longitude&current=pm10,pm2_5,us_aqi,european_aqi&timezone=auto"
++                val airUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$latitude&longitude=$longitude&current=pm10,pm2_5,us_aqi,european_aqi,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide&timezone=auto"
+                 val a = try { JSONObject(getUrl(airUrl)).optJSONObject("current") ?: JSONObject() } catch (_: Exception) { JSONObject() }
+                 val temp = current.optDouble("temperature_2m", Double.NaN)
+                 val feels = current.optDouble("apparent_temperature", Double.NaN)
+@@ -272,6 +272,9 @@
+                 val windDirection = current.optDouble("wind_direction_10m", Double.NaN)
+                 val windGust = current.optDouble("wind_gusts_10m", Double.NaN)
+                 val windText = "سرعت باد ${format(wind)} km/h · جهت ${windDirectionText(windDirection)}\nتندباد ${format(windGust)} km/h · مقیاس بوفورت ${beaufort(wind)}"
++                val pressure = current.optDouble("pressure_msl", Double.NaN)
++                val surfacePressure = current.optDouble("surface_pressure", Double.NaN)
++                val cloudCover = current.optDouble("cloud_cover", Double.NaN)
+                 val code = current.optInt("weather_code", -1)
+                 val hourlyData = w.optJSONObject("hourly") ?: JSONObject()
+                 val dailyData = w.optJSONObject("daily") ?: JSONObject()
+@@ -283,6 +286,15 @@
+                 val hWind = hourlyData.optJSONArray("wind_speed_10m")
+                 val hWindDir = hourlyData.optJSONArray("wind_direction_10m")
+                 val hWindGust = hourlyData.optJSONArray("wind_gusts_10m")
++                val hHumidity = hourlyData.optJSONArray("relative_humidity_2m")
++                val hDewPoint = hourlyData.optJSONArray("dew_point_2m")
++                val hUv = hourlyData.optJSONArray("uv_index")
++                val hCloud = hourlyData.optJSONArray("cloud_cover")
++                val hVisibility = hourlyData.optJSONArray("visibility")
++                val currentHour = current.optString("time", "").take(13)
++                val currentHourIndex = if (hTimes != null) (0 until hTimes.length()).firstOrNull { hTimes.optString(it).take(13) == currentHour } ?: -1 else -1
++                val visibilityKm = if (hVisibility != null && currentHourIndex >= 0) hVisibility.optDouble(currentHourIndex, Double.NaN) / 1000.0 else Double.NaN
++                val dewPoint = if (hDewPoint != null && currentHourIndex >= 0) hDewPoint.optDouble(currentHourIndex, Double.NaN) else Double.NaN
+                 val hourlyByDate = linkedMapOf<String, MutableList<HourlyForecast>>()
+                 if (hTimes != null && hTemps != null) {
+                     for (i in 0 until minOf(hTimes.length(), hTemps.length())) {
+@@ -291,13 +303,18 @@
+                         if (date.length != 10) continue
+                         hourlyByDate.getOrPut(date) { mutableListOf() }.add(
+                             HourlyForecast(
+-                                time = timestamp.substringAfter("T", "--:--").take(5),
++                                time = timestamp.substringAfter('T', "--:--").take(5),
+                                 temperature = hTemps.optDouble(i, Double.NaN),
+                                 precipitation = hPrecip?.optDouble(i, Double.NaN) ?: Double.NaN,
+                                 precipitationProbability = hRain?.optDouble(i, Double.NaN) ?: Double.NaN,
+                                 windSpeed = hWind?.optDouble(i, Double.NaN) ?: Double.NaN,
+                                 windDirection = hWindDir?.optDouble(i, Double.NaN) ?: Double.NaN,
+-                                windGust = hWindGust?.optDouble(i, Double.NaN) ?: Double.NaN
++                                windGust = hWindGust?.optDouble(i, Double.NaN) ?: Double.NaN,
++                                humidity = hHumidity?.optDouble(i, Double.NaN) ?: Double.NaN,
++                                dewPoint = hDewPoint?.optDouble(i, Double.NaN) ?: Double.NaN,
++                                uvIndex = hUv?.optDouble(i, Double.NaN) ?: Double.NaN,
++                                cloudCover = hCloud?.optDouble(i, Double.NaN) ?: Double.NaN,
++                                visibilityKm = (hVisibility?.optDouble(i, Double.NaN) ?: Double.NaN) / 1000.0
+                             )
+                         )
+                     }
+@@ -310,14 +327,18 @@
+                 val dRain = dailyData.optJSONArray("precipitation_sum")
+                 val dSunrise = dailyData.optJSONArray("sunrise")
+                 val dSunset = dailyData.optJSONArray("sunset")
+-                val currentHour = current.optString("time", "").take(13)
+                 val firstHour = if (hTimes != null) (0 until hTimes.length()).firstOrNull { hTimes.optString(it).take(13) >= currentHour } ?: 0 else 0
+                 val hourText = buildString {
+-                    if (hTimes != null && hTemps != null) for (i in firstHour until minOf(firstHour + 6, hTimes.length(), hTemps.length())) {
++                    if (hTimes != null && hTemps != null) for (i in firstHour until minOf(firstHour + 24, hTimes.length(), hTemps.length())) {
+                         val time = hTimes.optString(i).substringAfter('T')
+                         val hourCode = hCodes?.optInt(i, code) ?: code
+                         append("${weatherSticker(hourCode, true)}  $time  ${hTemps.optDouble(i).toInt()}°")
+-                        if (hRain != null) append("  احتمال بارش ${hRain.optInt(i)}٪")
++                        if (hRain != null) append("  احتمال بارش ${format(hRain.optDouble(i, Double.NaN))}٪")
++                        if (hPrecip != null) append(" · مقدار ${formatMm(hPrecip.optDouble(i, Double.NaN))} mm")
++                        if (hHumidity != null) append(" · رطوبت ${format(hHumidity.optDouble(i, Double.NaN))}٪")
++                        if (hDewPoint != null) append(" · نقطه شبنم ${format(hDewPoint.optDouble(i, Double.NaN))}°")
++                        if (hUv != null) append(" · UV ${format(hUv.optDouble(i, Double.NaN))}")
++                        if (hCloud != null) append(" · ابر ${format(hCloud.optDouble(i, Double.NaN))}٪")
+                         if (hWind != null) append("  باد ${format(hWind.optDouble(i, Double.NaN))} km/h")
+                         if (hWindDir != null) append(" ${windDirectionText(hWindDir.optDouble(i, Double.NaN))}")
+                         if (hWindGust != null) append(" · تندباد ${format(hWindGust.optDouble(i, Double.NaN))} km/h")
+@@ -326,7 +347,7 @@
+                 }
+                 val upcomingDayIndexes = if (dTimes != null) (0 until dTimes.length()).filter { index ->
+                     runCatching { !LocalDate.parse(dTimes.optString(index)).isBefore(currentLocationDate) }.getOrDefault(false)
+-                }.take(7) else emptyList()
++                }.take(16) else emptyList()
+                 val todayDailyIndex = upcomingDayIndexes.firstOrNull() ?: 0
+                 val dayText = buildString {
+                     if (dTimes != null && dMax != null && dMin != null) for (i in upcomingDayIndexes) {
+@@ -343,16 +364,17 @@
+                 }
+                 val aqi = a.optDouble("us_aqi", Double.NaN)
+                 val uvToday = if (dUv != null && todayDailyIndex < dUv.length()) dUv.optDouble(todayDailyIndex) else Double.NaN
+-                val airText = "کیفیت هوا: ${aqiDescription(aqi)}\nشاخص آمریکا AQI: ${format(aqi)}\nشاخص اروپا: ${format(a.optDouble("european_aqi", Double.NaN))}\nذرات PM2.5: ${format(a.optDouble("pm2_5", Double.NaN))} µg/m³\nذرات PM10: ${format(a.optDouble("pm10", Double.NaN))} µg/m³\nشاخص UV امروز: ${format(uvToday)} · ${uvDescription(uvToday)}"
++                val airText = "کیفیت هوا: ${aqiDescription(aqi)}\nشاخص آمریکا AQI: ${format(aqi)} · شاخص اروپا: ${format(a.optDouble("european_aqi", Double.NaN))}\nPM2.5: ${format(a.optDouble("pm2_5", Double.NaN))} µg/m³ · PM10: ${format(a.optDouble("pm10", Double.NaN))} µg/m³\nازن O₃: ${format(a.optDouble("ozone", Double.NaN))} µg/m³\nدی‌اکسید نیتروژن NO₂: ${format(a.optDouble("nitrogen_dioxide", Double.NaN))} µg/m³\nدی‌اکسید گوگرد SO₂: ${format(a.optDouble("sulphur_dioxide", Double.NaN))} µg/m³\nمونوکسید کربن CO: ${format(a.optDouble("carbon_monoxide", Double.NaN))} µg/m³\nشاخص UV امروز: ${format(uvToday)} · ${uvDescription(uvToday)}"
+                 val isDay = current.optInt("is_day", 1) == 1
+                 val currentText = "${weatherSticker(code, isDay)}  ${format(temp)}°  ${weatherDescription(code)}"
+-                val detailsText = "احساس‌شده ${format(feels)}°   |   رطوبت ${if (humidity >= 0) "$humidity٪" else "--"}\n$windText"
++                val atmosphereText = "فشار سطح دریا ${format(pressure)} hPa · فشار ایستگاه ${format(surfacePressure)} hPa\nپوشش ابر ${format(cloudCover)}٪ · دید افقی ${format(visibilityKm)} km · نقطه شبنم ${format(dewPoint)}°"
++                val detailsText = "احساس‌شده ${format(feels)}°   |   رطوبت ${if (humidity >= 0) "$humidity٪" else "--"}\n$windText\n$atmosphereText"
+                 getSharedPreferences("weather", MODE_PRIVATE).edit()
+                     .putString("temp", "${format(temp)}°")
+                     .putString("description", weatherDescription(code))
+                     .putInt("weather_code", code)
+                     .putBoolean("is_day", isDay)
+-                    .putString("details", "رطوبت ${if (humidity >= 0) "$humidity٪" else "--"} · ${format(wind)} km/h ${windDirectionText(windDirection)} · تندباد ${format(windGust)} km/h · بوفورت ${beaufort(wind)}")
++                    .putString("details", "رطوبت ${if (humidity >= 0) "$humidity٪" else "--"} · ${format(wind)} km/h ${windDirectionText(windDirection)} · تندباد ${format(windGust)} km/h · بوفورت ${beaufort(wind)}\nفشار ${format(pressure)} hPa · ابر ${format(cloudCover)}٪ · دید ${format(visibilityKm)} km")
+                     .putString("widget_hourly", hourText.trim())
+                     .putString("widget_daily", dayText.trim())
+                     .putString("widget_high_low", if (dMax != null && dMin != null && todayDailyIndex < dMax.length() && todayDailyIndex < dMin.length()) "بیشینه ${dMax.optDouble(todayDailyIndex).toInt()}°  ·  کمینه ${dMin.optDouble(todayDailyIndex).toInt()}°" else "")
+@@ -363,11 +385,12 @@
+                     .putString("city", city).putString("lat", latitude.toString()).putString("lon", longitude.toString()).apply()
+                 runOnUiThread {
+                     locationToday = currentLocationDate
+-                    hourlyReports = hourlyByDate
+                     cityTitle.text = city
+                     mainWeather.text = currentText
+                     (content.findViewWithTag<TextView>("weather_sticker"))?.text = weatherSticker(code, isDay)
+                     details.text = "$detailsText\nآخرین به‌روزرسانی: ${java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(java.util.Date())}"
++                    hourlyReports = hourlyByDate.mapValues { (_, values) -> values.toList() }
++                    if (selectedForecastDate.isNotBlank()) updateSelectedDayAnalysis()
+                     hourly.text = hourText.ifBlank { "اطلاعات ساعتی در دسترس نیست" }
+                     daily.text = dayText.ifBlank { "اطلاعات روزانه در دسترس نیست" }
+                     air.text = airText
+@@ -578,10 +601,12 @@
+         selectedDayHourly.text = if (hours.isEmpty()) {
+             "گزارش ساعتی این روز در دسترس نیست."
+         } else buildString {
+-            append("ساعت  |  دما  |  بارش  |  احتمال بارش  |  باد  |  تندباد\n")
++            append("ساعت | دما | بارش | احتمال | رطوبت | نقطه شبنم | UV | ابر | باد | تندباد | دید\n")
+             hours.forEach { hour ->
+-                append("${hour.time}  |  ${format(hour.temperature)}°C  |  ${formatMm(hour.precipitation)} mm  |  ")
+-                append("${format(hour.precipitationProbability)}٪  |  ${format(hour.windSpeed)} km/h ${windDirectionText(hour.windDirection)}  |  ${format(hour.windGust)} km/h\n")
++                append("${hour.time} | ${format(hour.temperature)}°C | ${formatMm(hour.precipitation)} mm | ")
++                append("${format(hour.precipitationProbability)}٪ | ${format(hour.humidity)}٪ | ${format(hour.dewPoint)}° | ${format(hour.uvIndex)} | ")
++                append("${format(hour.cloudCover)}٪ | ${format(hour.windSpeed)} km/h ${windDirectionText(hour.windDirection)} | ")
++                append("${format(hour.windGust)} km/h | ${format(hour.visibilityKm)} km\n")
+             }
+         }
+     }
+@@ -645,7 +670,9 @@
+     private data class HourlyForecast(
+         val time: String, val temperature: Double, val precipitation: Double,
+         val precipitationProbability: Double, val windSpeed: Double,
+-        val windDirection: Double, val windGust: Double
++        val windDirection: Double, val windGust: Double,
++        val humidity: Double, val dewPoint: Double, val uvIndex: Double,
++        val cloudCover: Double, val visibilityKm: Double
+     )
+ 
+     private data class DayForecast(
+@@ -982,19 +1009,8 @@
+             WidgetRefreshScheduler.schedule(context)
+             return
+         }
+-        val providers = listOf(
+-            SmallWeatherWidgetProvider::class.java,
+-            MediumWeatherWidgetProvider::class.java,
+-            LargeWeatherWidgetProvider::class.java
+-        )
+-        providers.forEach { provider ->
+-            context.sendBroadcast(
+-                Intent(WeatherWidgetProvider.ACTION_UPDATE_WIDGET).setClass(context, provider)
+-            )
+-        }
+-    }
+-    companion object {
+-        const val ACTION_TICK = "com.example.havapeyma.WIDGET_REFRESH_TICK"
+-        const val ACTION_MANUAL_REFRESH = "com.example.havapeyma.WIDGET_MANUAL_REFRESH"
+-    }
++        val update = Intent(WeatherWidgetProvider.ACTION_UPDATE_WIDGET).setPackage(context.packageName)
++        context.sendBroadcast(update)
++    }
++    companion object { const val ACTION_TICK = "com.example.havapeyma.WIDGET_REFRESH_TICK" }
+ }
+--- a/app/src/main/java/com/example/havapeyma/WeatherWidgetProvider.kt
++++ b/app/src/main/java/com/example/havapeyma/WeatherWidgetProvider.kt
+@@ -101,7 +101,7 @@
+     private fun fetchAndStore(context: Context, manager: AppWidgetManager, id: Int, city: City) {
+         val p = "widget_${id}_"
+         try {
+-            val weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,is_day&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum&forecast_days=5&timezone=auto"
++            val weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,is_day,pressure_msl,cloud_cover&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,uv_index,cloud_cover,visibility,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum&forecast_days=5&timezone=auto"
+             val w = JSONObject(getUrl(weatherUrl))
+             val current = w.getJSONObject("current")
+             val code = current.optInt("weather_code", -1)
+@@ -119,7 +119,13 @@
+             val hWind = hourly.optJSONArray("wind_speed_10m")
+             val hWindDir = hourly.optJSONArray("wind_direction_10m")
+             val hWindGust = hourly.optJSONArray("wind_gusts_10m")
++            val hHumidity = hourly.optJSONArray("relative_humidity_2m")
++            val hDewPoint = hourly.optJSONArray("dew_point_2m")
++            val hUv = hourly.optJSONArray("uv_index")
++            val hCloud = hourly.optJSONArray("cloud_cover")
++            val hVisibility = hourly.optJSONArray("visibility")
+             val currentHour = current.optString("time", "").take(13)
++            val currentHourIndex = if (hTimes != null) (0 until hTimes.length()).firstOrNull { hTimes.optString(it).take(13) == currentHour } ?: -1 else -1
+             val firstHour = if (hTimes != null) (0 until hTimes.length()).firstOrNull { hTimes.optString(it).take(13) >= currentHour } ?: 0 else 0
+             val hourlyText = buildString {
+                 if (hTimes != null && hTemps != null) for (i in firstHour until minOf(firstHour + 5, hTimes.length(), hTemps.length())) {
+@@ -127,6 +133,10 @@
+                     if (hWind != null) append(" · باد ${fmt(hWind.optDouble(i, Double.NaN))} km/h")
+                     if (hWindDir != null) append(" ${windDirectionText(hWindDir.optDouble(i, Double.NaN))}")
+                     if (hWindGust != null) append(" · تندباد ${fmt(hWindGust.optDouble(i, Double.NaN))} km/h")
++                    if (hHumidity != null) append(" · رطوبت ${fmt(hHumidity.optDouble(i, Double.NaN))}٪")
++                    if (hUv != null) append(" · UV ${fmt(hUv.optDouble(i, Double.NaN))}")
++                    if (hCloud != null) append(" · ابر ${fmt(hCloud.optDouble(i, Double.NaN))}٪")
++                    if (hVisibility != null) append(" · دید ${fmt(hVisibility.optDouble(i, Double.NaN) / 1000.0)} km")
+                     append("   ")
+                 }
+             }.trim()
+@@ -138,14 +148,18 @@
+                 }
+             }.trim()
+             val air = try {
+-                val a = JSONObject(getUrl("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${city.lat}&longitude=${city.lon}&current=pm2_5,us_aqi&timezone=auto")).optJSONObject("current") ?: JSONObject()
+-                "AQI ${fmt(a.optDouble("us_aqi", Double.NaN))} · PM2.5 ${fmt(a.optDouble("pm2_5", Double.NaN))}"
++                val a = JSONObject(getUrl("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${city.lat}&longitude=${city.lon}&current=pm2_5,pm10,us_aqi,european_aqi,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide&timezone=auto")).optJSONObject("current") ?: JSONObject()
++                "AQI ${fmt(a.optDouble("us_aqi", Double.NaN))} · PM2.5 ${fmt(a.optDouble("pm2_5", Double.NaN))} · PM10 ${fmt(a.optDouble("pm10", Double.NaN))}"
+             } catch (_: Exception) { "AQI -- · PM2.5 --" }
+             val highLow = if (max != null && min != null && max.length() > 0 && min.length() > 0) "بیشینه ${max.optDouble(0).toInt()}° · کمینه ${min.optDouble(0).toInt()}°" else "بیشینه --° · کمینه --°"
+             val windSpeed = current.optDouble("wind_speed_10m", Double.NaN)
+             val windDirection = current.optDouble("wind_direction_10m", Double.NaN)
+             val windGust = current.optDouble("wind_gusts_10m", Double.NaN)
+-            val windDetail = "باد ${fmt(windSpeed)} km/h ${windDirectionText(windDirection)} · تندباد ${fmt(windGust)} km/h · بوفورت ${beaufort(windSpeed)}"
++            val pressure = current.optDouble("pressure_msl", Double.NaN)
++            val cloud = current.optDouble("cloud_cover", Double.NaN)
++            val visibility = if (hVisibility != null && currentHourIndex >= 0) hVisibility.optDouble(currentHourIndex, Double.NaN) / 1000.0 else Double.NaN
++            val dewPoint = if (hDewPoint != null && currentHourIndex >= 0) hDewPoint.optDouble(currentHourIndex, Double.NaN) else Double.NaN
++            val windDetail = "باد ${fmt(windSpeed)} km/h ${windDirectionText(windDirection)} · تندباد ${fmt(windGust)} km/h · بوفورت ${beaufort(windSpeed)}\nفشار ${fmt(pressure)} hPa · ابر ${fmt(cloud)}٪ · دید ${fmt(visibility)} km · نقطه شبنم ${fmt(dewPoint)}°"
+             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                 .putString(p + "city", city.name)
+                 .putString(p + "temp", "${current.optDouble("temperature_2m").toInt()}°")
