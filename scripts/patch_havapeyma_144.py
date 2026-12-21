@@ -4,8 +4,8 @@ root=Path(os.environ["PROJECT_DIR"])
 p=root/"app/src/main/java/com/example/havapeyma/MainActivity.kt"
 gp=root/"app/build.gradle.kts"
 g=gp.read_text(encoding="utf-8")
-if 'versionName = "1.4.2"' not in g or "versionCode = 18" not in g: raise SystemExit("Expected 1.4.2")
-gp.write_text(g.replace("versionCode = 18","versionCode = 19",1).replace('versionName = "1.4.2"','versionName = "1.4.3"',1),encoding="utf-8")
+if 'versionName = "1.4.3"' not in g or "versionCode = 19" not in g: raise SystemExit("Expected 1.4.3")
+gp.write_text(g.replace("versionCode = 19","versionCode = 20",1).replace('versionName = "1.4.3"','versionName = "1.4.4"',1),encoding="utf-8")
 s=p.read_text(encoding="utf-8")
 def rep(a,b,label):
     global s
