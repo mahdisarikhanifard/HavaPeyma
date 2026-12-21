@@ -11,7 +11,7 @@ def rep(a,b,label):
     global s
     if s.count(a)!=1: raise SystemExit(label+" anchor count "+str(s.count(a)))
     s=s.replace(a,b,1)
-rep("import android.widget.TextView\n","import android.widget.TextView\nimport android.widget.TableLayout\nimport android.widget.TableRow\nimport android.view.View\n","imports")
+rep("import android.widget.TextView\n","import android.widget.TextView\nimport android.widget.TableLayout\nimport android.widget.TableRow\nimport android.view.View\nimport android.view.ViewGroup\n","imports")
 rep("    private lateinit var selectedDayHourly: TextView\n","""    private lateinit var selectedDayHourly: TextView
     private lateinit var currentTable: LinearLayout
     private lateinit var hourlyTable: LinearLayout
@@ -74,13 +74,13 @@ helper=r'''    private fun newTableHost(): LinearLayout = LinearLayout(this).app
                 }
                 tr.addView(cell, TableRow.LayoutParams(-2, -2).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
             }
-            table.addView(tr, TableLayout.LayoutParams(-2, -2))
+            table.addView(tr, ViewGroup.LayoutParams(-2, -2))
         }
         add(headers, true, 0)
         rows.forEachIndexed { i, row -> add(row, false, i) }
         val scroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = true; layoutDirection = View.LAYOUT_DIRECTION_RTL
-            addView(table, HorizontalScrollView.LayoutParams(-2, -2))
+            addView(table, ViewGroup.LayoutParams(-2, -2))
         }
         host.addView(scroll, LinearLayout.LayoutParams(-1, -2))
     }
