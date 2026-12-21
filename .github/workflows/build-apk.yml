@@ -1,5 +1,5 @@
 name: Build HavaPeyma APK 1.4.4 Weather Tables
-# Rebuild after correcting the artifact paths for version 1.4.4.
+# Rebuild after applying the incremental responsive table renderer.
 
 on:
   workflow_dispatch:
