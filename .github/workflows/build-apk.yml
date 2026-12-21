@@ -1,5 +1,5 @@
 name: Build HavaPeyma APK 1.4.3 Weather Tables
-# Rebuild after fixing Android ViewGroup table layout parameters.
+# Rebuild after removing duplicate Android ViewGroup import.
 
 on:
   workflow_dispatch:
