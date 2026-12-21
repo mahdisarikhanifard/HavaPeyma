@@ -87,7 +87,7 @@ helper=r'''    private fun newTableHost(): LinearLayout = LinearLayout(this).app
 
 '''
 rep(anchor,helper+anchor,"table helper")
-rep('                    details.text = "$detailsText','                    details.text = "$detailsText\n                    renderTextTable(currentTable, detailsText)',"current table render")
+rep('                    hourlyReports = hourlyByDate.mapValues','                    renderTextTable(currentTable, detailsText)\n                    hourlyReports = hourlyByDate.mapValues',"current table render")
 rep('                    hourly.text = hourText.ifBlank { "اطلاعات ساعتی در دسترس نیست" }','                    hourly.text = hourText.ifBlank { "اطلاعات ساعتی در دسترس نیست" }\n                    renderTextTable(hourlyTable, hourText)',"hourly table render")
 rep('                    daily.text = dayText.ifBlank { "اطلاعات روزانه در دسترس نیست" }','                    daily.text = dayText.ifBlank { "اطلاعات روزانه در دسترس نیست" }\n                    renderTextTable(dailyTable, dayText)',"daily table render")
 rep('                    air.text = airText','                    air.text = airText\n                    renderTextTable(airTable, airText)',"air table render")
