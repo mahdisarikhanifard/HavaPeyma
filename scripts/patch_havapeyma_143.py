@@ -11,7 +11,7 @@ def rep(a,b,label):
     global s
     if s.count(a)!=1: raise SystemExit(label+" anchor count "+str(s.count(a)))
     s=s.replace(a,b,1)
-rep("import android.widget.TextView\n","import android.widget.TextView\nimport android.widget.TableLayout\nimport android.widget.TableRow\nimport android.view.View\nimport android.view.ViewGroup\n","imports")
+rep("import android.widget.TextView\n","import android.widget.TextView\nimport android.widget.TableLayout\nimport android.widget.TableRow\nimport android.view.View\n","imports")
 rep("    private lateinit var selectedDayHourly: TextView\n","""    private lateinit var selectedDayHourly: TextView
     private lateinit var currentTable: LinearLayout
     private lateinit var hourlyTable: LinearLayout
