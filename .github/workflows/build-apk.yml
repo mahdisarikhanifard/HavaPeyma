@@ -1,5 +1,5 @@
 name: Build HavaPeyma APK 1.4.3 Weather Tables
-# Rebuild after removing duplicate Android ViewGroup import.
+# Rebuild after correcting the artifact paths for version 1.4.3.
 
 on:
   workflow_dispatch:
@@ -94,6 +94,6 @@ jobs:
         with:
           name: HavaPeyma-1.4.3-Weather-Tables-APK-and-Source
           path: |
-            dist/HavaPeyma-1.4.2-debug.apk
-            dist/HavaPeyma_GitHub_Source_v1.4.2_Visual_Redesign.zip
+            dist/HavaPeyma-1.4.3-debug.apk
+            dist/HavaPeyma_GitHub_Source_v1.4.3_Weather_Tables.zip
           if-no-files-found: error
