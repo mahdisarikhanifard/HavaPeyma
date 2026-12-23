@@ -15,7 +15,7 @@ jobs:
   build:
     name: Build and verify HavaPeyma 1.4.5
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -93,6 +93,12 @@ jobs:
           fi
           cp "$APK" dist/HavaPeyma-1.4.5-debug.apk
 
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
       - name: Run APK on Android emulator and capture diagnostics
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -100,6 +106,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -camera-back none
           disable-animations: true
           script: |
             set -euo pipefail
