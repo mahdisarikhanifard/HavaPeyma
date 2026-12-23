@@ -93,6 +93,33 @@ jobs:
           fi
           cp "$APK" dist/HavaPeyma-1.4.5-debug.apk
 
+      - name: Run APK on Android emulator and capture diagnostics
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            mkdir -p dist/emulator
+            adb install -r dist/HavaPeyma-1.4.5-debug.apk
+            adb shell am force-stop com.example.havapeyma || true
+            adb shell monkey -p com.example.havapeyma 1
+            sleep 25
+            adb shell dumpsys activity activities > dist/emulator/activities.txt
+            adb logcat -d -v time > dist/emulator/logcat.txt
+            adb shell screencap -p /sdcard/havapeyma-home.png
+            adb pull /sdcard/havapeyma-home.png dist/emulator/havapeyma-home.png
+            grep -q 'com.example.havapeyma' dist/emulator/activities.txt
+      - name: Upload emulator screenshots and diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: HavaPeyma-1.4.5-Emulator-Diagnostics
+          path: dist/emulator/
+          if-no-files-found: error
+
       - name: Upload APK and complete source ZIP
         uses: actions/upload-artifact@v4
         with:
