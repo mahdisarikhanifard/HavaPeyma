@@ -80,3 +80,20 @@ s=s[:a]+daily+s[b:]
 s=s.replace("                    cityTitle.text = city","                    cityTitle.text = city\n                    currentDate.text = todayPersianDate()",1)
 main.write_text(s,encoding="utf-8")
 print("Applied HavaPeyma 1.4.8 Persian date and visual forecast.")
+
+
+# Guard against a duplicate daily renderer left by earlier source variants.
+# Keep the final implementation (the visual card renderer) and remove preceding
+# duplicate declarations, including their complete function bodies.
+import re
+signature = r"(?m)^    private fun renderDailyForecast\\(host: LinearLayout, source: String\\): Unit\\s*\\{"
+matches = list(re.finditer(signature, main.read_text(encoding="utf-8")))
+if len(matches) > 1:
+    text = main.read_text(encoding="utf-8")
+    # The duplicate declarations in the 1.3.7 base are adjacent. Remove each
+    # earlier declaration up to the next declaration, preserving the last one.
+    while len(list(re.finditer(signature, text))) > 1:
+        found = list(re.finditer(signature, text))
+        start, end = found[0].start(), found[1].start()
+        text = text[:start] + text[end:]
+    main.write_text(text, encoding="utf-8")
