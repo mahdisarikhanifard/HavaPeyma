@@ -1,5 +1,5 @@
 name: Build HavaPeyma APK 1.4.6 Weather Tables
-# Rebuild after applying the incremental responsive table renderer.
+# Rebuild after compact table layout and emulator smoke-test updates.
 
 on:
   workflow_dispatch:
