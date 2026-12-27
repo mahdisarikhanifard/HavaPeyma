@@ -1,4 +1,4 @@
-name: Build HavaPeyma APK 1.4.6 Weather Tables
+name: Build HavaPeyma APK 1.4.7 Network Error UX
 # Rebuild after compact table layout and emulator smoke-test updates.
 
 on:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and verify HavaPeyma 1.4.6
+    name: Build and verify HavaPeyma 1.4.7
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -45,11 +45,12 @@ jobs:
           python3 scripts/patch_havapeyma_144.py
           python3 scripts/patch_havapeyma_145.py
           python3 scripts/patch_havapeyma_146.py
+          python3 scripts/patch_havapeyma_147.py
           test -s "$PROJECT_DIR/build.gradle.kts"
           test -s "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'applicationId = "com.example.havapeyma"' "$PROJECT_DIR/app/build.gradle.kts"
-          grep -q 'versionName = "1.4.6"' "$PROJECT_DIR/app/build.gradle.kts"
-          grep -q 'versionCode = 22' "$PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionName = "1.4.7"' "$PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionCode = 23' "$PROJECT_DIR/app/build.gradle.kts"
           grep -q 'class TemperatureTrendView' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
           grep -q 'renderTextTable' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
           grep -q 'renderHourlyForecast' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
@@ -57,7 +58,7 @@ jobs:
           grep -q 'مشاهده در Google Weather' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
           mkdir -p "$PROJECT_DIR/.github/workflows"
           cp "$GITHUB_WORKSPACE/.github/workflows/build-apk.yml" "$PROJECT_DIR/.github/workflows/build-apk.yml"
-          (cd "$PROJECT_DIR" && zip -qr "$GITHUB_WORKSPACE/dist/HavaPeyma_GitHub_Source_v1.4.6_Weather_Tables.zip" . -x '.gradle/*' 'app/build/*')
+          (cd "$PROJECT_DIR" && zip -qr "$GITHUB_WORKSPACE/dist/HavaPeyma_GitHub_Source_v1.4.7_Network_Errors.zip" . -x '.gradle/*' 'app/build/*')
           rsync -a --exclude='/.github/' "$PROJECT_DIR/" "$GITHUB_WORKSPACE/"
           echo "Source validation passed for HavaPeyma 1.4.6."
 
@@ -92,7 +93,7 @@ jobs:
             echo "::error::Debug APK was not generated."
             exit 1
           fi
-          cp "$APK" dist/HavaPeyma-1.4.6-debug.apk
+          cp "$APK" dist/HavaPeyma-1.4.7-debug.apk
 
       - name: Enable KVM for Android emulator
         run: |
@@ -125,14 +126,14 @@ jobs:
       - name: Upload emulator screenshots and diagnostics
         uses: actions/upload-artifact@v4
         with:
-          name: HavaPeyma-1.4.6-Emulator-Diagnostics
+          name: HavaPeyma-1.4.7-Emulator-Diagnostics
           path: dist/emulator/
           if-no-files-found: error
 
       - name: Upload APK and complete source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: HavaPeyma-1.4.6-Weather-Tables-APK-and-Source
+          name: HavaPeyma-1.4.7-Network-Errors-APK-and-Source
           path: |
             dist/HavaPeyma-1.4.6-debug.apk
             dist/HavaPeyma_GitHub_Source_v1.4.6_Weather_Tables.zip
