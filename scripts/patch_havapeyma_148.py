@@ -25,7 +25,7 @@ hour='''    /** Visual hourly forecast cards with a prominent weather pictogram.
         host.removeAllViews()
         val lines=source.lines().map{it.trim()}.filter{it.isNotBlank()}
         val timeRegex=Regex("""\\b([0-2]?\\d:[0-5]\\d)\\b""")
-        val tempRegex=Regex("""(-?\\d+(?:\\.\\d+)?)\\s*°C?""")
+        val tempRegex=Regex("""(-?\\d+(?:\\.\\d+)?)\s*°C?""")
         val iconRegex=Regex("""^[☀🌤🌥☁🌧⛅❄🌙🌦🌩🌨🌫]+️?""")
         lines.filterNot{it.startsWith("ساعت |",ignoreCase=true)}.forEachIndexed{index,line->
             val tm=timeRegex.find(line); val time=tm?.groupValues?.get(1)?:"ساعت ${index+1}"
@@ -86,7 +86,7 @@ print("Applied HavaPeyma 1.4.8 Persian date and visual forecast.")
 # Keep the final implementation (the visual card renderer) and remove preceding
 # duplicate declarations, including their complete function bodies.
 import re
-signature = r"(?m)^    private fun renderDailyForecast\\(host: LinearLayout, source: String\\): Unit\\s*\\{"
+signature = r"(?m)^    private fun renderDailyForecast\(host: LinearLayout, source: String\): Unit\s*\\{"
 matches = list(re.finditer(signature, main.read_text(encoding="utf-8")))
 if len(matches) > 1:
     text = main.read_text(encoding="utf-8")
