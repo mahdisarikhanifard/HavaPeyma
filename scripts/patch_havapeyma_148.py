@@ -86,7 +86,7 @@ print("Applied HavaPeyma 1.4.8 Persian date and visual forecast.")
 # Keep the final implementation (the visual card renderer) and remove preceding
 # duplicate declarations, including their complete function bodies.
 import re
-signature = r"(?m)^    private fun renderDailyForecast\(host: LinearLayout, source: String\): Unit\s*\\{"
+signature = r"(?m)^    private fun renderDailyForecast\(host: LinearLayout, source: String\): Unit\s*\{"
 matches = list(re.finditer(signature, main.read_text(encoding="utf-8")))
 if len(matches) > 1:
     text = main.read_text(encoding="utf-8")
