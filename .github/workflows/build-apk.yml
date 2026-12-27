@@ -7,6 +7,7 @@ on:
     branches: [ main, master ]
     paths:
       - '.github/workflows/build-apk.yml'
+      - 'scripts/**'
 
 permissions:
   contents: read
