@@ -45,6 +45,7 @@ jobs:
           python3 scripts/patch_havapeyma_144.py
           python3 scripts/patch_havapeyma_145.py
           python3 scripts/patch_havapeyma_146.py
+          python3 scripts/patch_havapeyma_147.py
           python3 scripts/patch_havapeyma_148.py
           test -s "$PROJECT_DIR/build.gradle.kts"
           test -s "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
