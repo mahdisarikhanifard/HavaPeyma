@@ -60,7 +60,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/.github/workflows/build-apk.yml" "$PROJECT_DIR/.github/workflows/build-apk.yml"
           (cd "$PROJECT_DIR" && zip -qr "$GITHUB_WORKSPACE/dist/HavaPeyma_GitHub_Source_v1.4.7_Network_Errors.zip" . -x '.gradle/*' 'app/build/*')
           rsync -a --exclude='/.github/' "$PROJECT_DIR/" "$GITHUB_WORKSPACE/"
-          echo "Source validation passed for HavaPeyma 1.4.6."
+          echo "Source validation passed for HavaPeyma 1.4.7."
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -114,7 +114,7 @@ jobs:
           script: |
             set -euo pipefail
             mkdir -p dist/emulator
-            adb install -r dist/HavaPeyma-1.4.6-debug.apk
+            adb install -r dist/HavaPeyma-1.4.7-debug.apk
             adb shell am force-stop com.example.havapeyma || true
             adb shell monkey -p com.example.havapeyma 1
             sleep 25
@@ -135,6 +135,6 @@ jobs:
         with:
           name: HavaPeyma-1.4.7-Network-Errors-APK-and-Source
           path: |
-            dist/HavaPeyma-1.4.6-debug.apk
-            dist/HavaPeyma_GitHub_Source_v1.4.6_Weather_Tables.zip
+            dist/HavaPeyma-1.4.7-debug.apk
+            dist/HavaPeyma_GitHub_Source_v1.4.7_Network_Errors.zip
           if-no-files-found: error
