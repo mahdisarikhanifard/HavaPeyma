@@ -88,7 +88,7 @@ import re
 
 def daily_renderer_spans(source):
     signature = re.compile(
-        r"(?m)^\\s*private\\s+fun\\s+renderDailyForecast\\s*\\(\\s*host\\s*:\\s*LinearLayout\\s*,\\s*source\\s*:\\s*String\\s*\\)\\s*(?::\\s*Unit\\s*)?\\{"
+        r"(?m)^\s*private\s+fun\s+renderDailyForecast\s*\(\s*host\s*:\s*LinearLayout\s*,\s*source\s*:\s*String\s*\)\s*(?::\s*Unit\s*)?\{"
     )
     spans = []
     for match in signature.finditer(source):
