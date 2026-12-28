@@ -119,7 +119,7 @@ jobs:
           script: |
             set -euo pipefail
             mkdir -p dist/emulator
-            adb install -r dist/HavaPeyma-1.4.8-debug.apk
+            adb install -r dist/HavaPeyma-1.4.9-debug.apk
             adb shell am force-stop com.example.havapeyma || true
             adb shell monkey -p com.example.havapeyma 1
             sleep 25
@@ -140,6 +140,6 @@ jobs:
         with:
           name: HavaPeyma-1.4.9-Persian-Dates-APK-and-Source
           path: |
-            dist/HavaPeyma-1.4.8-debug.apk
-            dist/HavaPeyma_GitHub_Source_v1.4.8_Network_Errors.zip
+            dist/HavaPeyma-1.4.9-debug.apk
+            dist/HavaPeyma_GitHub_Source_v1.4.9_Persian_Dates.zip
           if-no-files-found: error
