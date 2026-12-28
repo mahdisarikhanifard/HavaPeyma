@@ -82,18 +82,65 @@ main.write_text(s,encoding="utf-8")
 print("Applied HavaPeyma 1.4.8 Persian date and visual forecast.")
 
 
-# Guard against a duplicate daily renderer left by earlier source variants.
-# Keep the final implementation (the visual card renderer) and remove preceding
-# duplicate declarations, including their complete function bodies.
+# Remove duplicate daily renderer declarations safely.
+# The Kotlin source may omit an explicit ": Unit" return type.
 import re
-signature = r"(?m)^    private fun renderDailyForecast\(host: LinearLayout, source: String\): Unit\s*\{"
-matches = list(re.finditer(signature, main.read_text(encoding="utf-8")))
-if len(matches) > 1:
-    text = main.read_text(encoding="utf-8")
-    # The duplicate declarations in the 1.3.7 base are adjacent. Remove each
-    # earlier declaration up to the next declaration, preserving the last one.
-    while len(list(re.finditer(signature, text))) > 1:
-        found = list(re.finditer(signature, text))
-        start, end = found[0].start(), found[1].start()
-        text = text[:start] + text[end:]
-    main.write_text(text, encoding="utf-8")
+
+def daily_renderer_spans(source):
+    signature = re.compile(
+        r"(?m)^    private fun renderDailyForecast\\(host: LinearLayout, source: String\\)(?:\\s*:\\s*Unit)?\\s*\\{"
+    )
+    spans = []
+    for match in signature.finditer(source):
+        opening = source.find("{", match.start(), match.end())
+        depth, i, state, quote = 0, opening, "code", ""
+        while i < len(source):
+            ch = source[i]
+            nxt = source[i + 1] if i + 1 < len(source) else ""
+            if state == "line":
+                if ch == "\\n": state = "code"
+            elif state == "block":
+                if ch == "*" and nxt == "/":
+                    state = "code"
+                    i += 1
+            elif state == "string":
+                if ch == "\\\\": i += 1
+                elif ch == quote: state = "code"
+            elif state == "triple":
+                if source.startswith('"""', i):
+                    state = "code"
+                    i += 2
+            else:
+                if ch == "/" and nxt == "/":
+                    state = "line"
+                    i += 1
+                elif ch == "/" and nxt == "*":
+                    state = "block"
+                    i += 1
+                elif ch == '"' and source.startswith('"""', i):
+                    state = "triple"
+                    i += 2
+                elif ch in ('"', "'"):
+                    state, quote = "string", ch
+                elif ch == "{": depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        spans.append((match.start(), i + 1))
+                        break
+            i += 1
+        else:
+            raise SystemExit("Unclosed renderDailyForecast body")
+    return spans
+
+source = main.read_text(encoding="utf-8")
+spans = daily_renderer_spans(source)
+while len(spans) > 1:
+    # Delete only the complete earlier function; preserve all intervening code.
+    start, end = spans[-2]
+    source = source[:start] + source[end:]
+    spans = daily_renderer_spans(source)
+if len(spans) != 1:
+    raise SystemExit(f"Expected one daily renderer, found {len(spans)}")
+main.write_text(source, encoding="utf-8")
+print("Validated exactly one renderDailyForecast declaration.")
