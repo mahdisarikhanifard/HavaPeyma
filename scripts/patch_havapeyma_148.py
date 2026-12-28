@@ -83,12 +83,12 @@ print("Applied HavaPeyma 1.4.8 Persian date and visual forecast.")
 
 
 # Remove duplicate daily renderer declarations safely.
-# The Kotlin source may omit an explicit ": Unit" return type.
+# Match the actual Kotlin declaration regardless of an optional return type.
 import re
 
 def daily_renderer_spans(source):
     signature = re.compile(
-        r"(?m)^    private fun renderDailyForecast\\(host: LinearLayout, source: String\\)(?:\\s*:\\s*Unit)?\\s*\\{"
+        r"(?m)^\\s*private\\s+fun\\s+renderDailyForecast\\s*\\(\\s*host\\s*:\\s*LinearLayout\\s*,\\s*source\\s*:\\s*String\\s*\\)\\s*(?::\\s*Unit\\s*)?\\{"
     )
     spans = []
     for match in signature.finditer(source):
@@ -100,28 +100,17 @@ def daily_renderer_spans(source):
             if state == "line":
                 if ch == "\\n": state = "code"
             elif state == "block":
-                if ch == "*" and nxt == "/":
-                    state = "code"
-                    i += 1
+                if ch == "*" and nxt == "/": state = "code"; i += 1
             elif state == "string":
                 if ch == "\\\\": i += 1
                 elif ch == quote: state = "code"
             elif state == "triple":
-                if source.startswith('"""', i):
-                    state = "code"
-                    i += 2
+                if source.startswith('"""', i): state = "code"; i += 2
             else:
-                if ch == "/" and nxt == "/":
-                    state = "line"
-                    i += 1
-                elif ch == "/" and nxt == "*":
-                    state = "block"
-                    i += 1
-                elif ch == '"' and source.startswith('"""', i):
-                    state = "triple"
-                    i += 2
-                elif ch in ('"', "'"):
-                    state, quote = "string", ch
+                if ch == "/" and nxt == "/": state = "line"; i += 1
+                elif ch == "/" and nxt == "*": state = "block"; i += 1
+                elif ch == '"' and source.startswith('"""', i): state = "triple"; i += 2
+                elif ch in ('"', "'"): state, quote = "string", ch
                 elif ch == "{": depth += 1
                 elif ch == "}":
                     depth -= 1
@@ -135,12 +124,12 @@ def daily_renderer_spans(source):
 
 source = main.read_text(encoding="utf-8")
 spans = daily_renderer_spans(source)
+if not spans:
+    raise SystemExit("renderDailyForecast declaration not found")
 while len(spans) > 1:
-    # Delete only the complete earlier function; preserve all intervening code.
+    # Remove the earlier complete declaration, retaining the newest visual renderer.
     start, end = spans[-2]
     source = source[:start] + source[end:]
     spans = daily_renderer_spans(source)
-if len(spans) != 1:
-    raise SystemExit(f"Expected one daily renderer, found {len(spans)}")
 main.write_text(source, encoding="utf-8")
-print("Validated exactly one renderDailyForecast declaration.")
+print(f"Validated {len(spans)} renderDailyForecast declaration.")
