@@ -18,7 +18,7 @@ s = main.read_text(encoding="utf-8")
 s = s.replace('append("${weatherSticker(dayCode, true)}  ${dTimes.optString(i)}   بیشینه',
               'append("${weatherSticker(dayCode, true)}  ${persianDateLabel(dTimes.optString(i))}   بیشینه', 1)
 s = s.replace('LocalDate.parse(date).format(DateTimeFormatter.ofPattern("EEE d MMM", Locale("fa")))','persianDateLabel(date)',1)
-s = s.replace('append("تحلیل اختصاصی $selectedForecastDate\\n")','append("تحلیل اختصاصی ${persianDateLabel(selectedForecastDate)}\\n")',1)
+s = s.replace('append("تحلیل اختصاصی $selectedForecastDate\n")','append("تحلیل اختصاصی ${persianDateLabel(selectedForecastDate)}\n")',1)
 s = s.replace('از ۱ مهر تا ${actual.throughDate}:','از ۱ مهر تا ${persianDateLabel(actual.throughDate)}:',1)
 # Daily view must preserve the real per-day weather sticker/code; validate that it is present.
 if 'weatherSticker(dayCode, true)' not in s:
@@ -29,7 +29,7 @@ main.write_text(s, encoding="utf-8")
 
 w = widget.read_text(encoding="utf-8")
 if "import android.icu.text.SimpleDateFormat" not in w:
-    w = w.replace("import java.text.SimpleDateFormat", "import android.icu.text.SimpleDateFormat as IcuSimpleDateFormat\\nimport android.icu.util.ULocale\\nimport java.text.SimpleDateFormat", 1)
+    w = w.replace("import java.text.SimpleDateFormat", "import android.icu.text.SimpleDateFormat as IcuSimpleDateFormat\nimport android.icu.util.ULocale\nimport java.text.SimpleDateFormat", 1)
 w = w.replace('${dTimes.optString(i)}  ${max.optDouble(i).toInt()}°/${min.optDouble(i).toInt()}°',
               '${persianWidgetDate(dTimes.optString(i))}  ${max.optDouble(i).toInt()}°/${min.optDouble(i).toInt()}°', 1)
 # Widget helper is top-level so all widget date labels use the same Persian calendar.
