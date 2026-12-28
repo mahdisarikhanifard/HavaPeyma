@@ -34,7 +34,7 @@ w = w.replace('${dTimes.optString(i)}  ${max.optDouble(i).toInt()}°/${min.optDo
               '${persianWidgetDate(dTimes.optString(i))}  ${max.optDouble(i).toInt()}°/${min.optDouble(i).toInt()}°', 1)
 # Widget helper is top-level so all widget date labels use the same Persian calendar.
 if "private fun persianWidgetDate" not in w:
-    marker = "class WeatherWidgetProvider"
+    marker = "open class WeatherWidgetProvider"
     if marker not in w:
         raise SystemExit("WeatherWidgetProvider class anchor missing")
     helper = """private fun persianWidgetDate(isoDate: String): String = runCatching {
