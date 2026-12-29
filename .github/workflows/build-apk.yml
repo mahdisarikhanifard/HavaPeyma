@@ -54,7 +54,7 @@ jobs:
           test -s "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           grep -q 'applicationId = "com.example.havapeyma"' "$PROJECT_DIR/app/build.gradle.kts"
           grep -q 'versionName = "1.4.10"' "$PROJECT_DIR/app/build.gradle.kts"
-          grep -q 'versionCode = 25' "$PROJECT_DIR/app/build.gradle.kts"
+          grep -q 'versionCode = 26' "$PROJECT_DIR/app/build.gradle.kts"
           grep -q 'class TemperatureTrendView' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
           grep -q 'renderTextTable' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
           grep -q 'renderHourlyForecast' "$PROJECT_DIR/app/src/main/java/com/example/havapeyma/MainActivity.kt"
