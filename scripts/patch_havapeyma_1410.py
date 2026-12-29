@@ -3,6 +3,14 @@ from pathlib import Path
 
 root = Path(os.environ["PROJECT_DIR"])
 main = root / "app/src/main/java/com/example/havapeyma/MainActivity.kt"
+gradle = root / "app/build.gradle.kts"
+g = gradle.read_text(encoding="utf-8")
+if 'versionName = "1.4.9"' not in g or "versionCode = 25" not in g:
+    raise SystemExit("Expected exact HavaPeyma 1.4.9 base")
+g = g.replace("versionCode = 25", "versionCode = 26", 1)
+g = g.replace('versionName = "1.4.9"', 'versionName = "1.4.10"', 1)
+gradle.write_text(g, encoding="utf-8")
+
 s = main.read_text(encoding="utf-8")
 
 def replace_function(src, signature, replacement):
