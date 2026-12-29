@@ -47,8 +47,8 @@ hourly = """    private fun renderHourlyForecast(host: LinearLayout, source: Str
         host.removeAllViews()
         val lines = source.lines().map { it.trim() }.filter { it.isNotBlank() }
             .filterNot { it.startsWith("ساعت |", ignoreCase = true) }
-        val timeRegex = Regex(""" + '"""' + """\\b([0-2]?\\d:[0-5]\\d)\\b""" + '"""' + """)
-        val tempRegex = Regex(""" + '"""' + """(-?\\d+(?:\\.\\d+)?)\\s*°C?""" + '"""' + """)
+        val timeRegex = Regex("[0-2]?[0-9]:[0-5][0-9]")
+        val tempRegex = Regex("-?[0-9]+(\\\\.[0-9]+)? *°C?")
         lines.forEachIndexed { index, line ->
             val timeMatch = timeRegex.find(line)
             val time = timeMatch?.groupValues?.get(1) ?: "ساعت ${index + 1}"
